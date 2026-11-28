@@ -15,7 +15,7 @@
 
 ## לשנות דברים
 
-- **שאלות ותשובות**: בקובץ [js/cards.js](js/cards.js).
+- **שאלות ותשובות**: בקובץ [js/cards.js](js/cards.js). התמונות בתיקייה [img/](img/), ומקור ורישיון של כל תמונה ב־[img/CREDITS.md](img/CREDITS.md).
 - **מספר הטעויות**: `MAX_MISTAKES` בראש [js/game.js](js/game.js).
 - **תור נוסף אחרי זוג**: `EXTRA_TURN_ON_PAIR` באותו מקום.
 

@@ -229,11 +229,15 @@
 
       const front = card.kind === 'q'
         ? `<div class="card-face card-front q"><span class="tag">שאלה</span><div class="text"></div></div>`
-        : `<div class="card-face card-front a"><span class="tag">תשובה</span><div class="pic"></div><div class="text"></div></div>`;
+        : `<div class="card-face card-front a"><span class="tag">תשובה</span><img class="pic" alt="" draggable="false"><div class="text"></div></div>`;
       el.innerHTML = `<div class="card-inner"><div class="card-face card-back">?</div>${front}</div>`;
       const f = el.querySelector('.card-front');
       f.querySelector('.text').textContent = card.kind === 'q' ? pair.question : pair.answer;
-      if (card.kind === 'a') f.querySelector('.pic').textContent = pair.picture;
+      if (card.kind === 'a') {
+        const img = f.querySelector('.pic');
+        img.src = pair.image;
+        img.alt = pair.answer;
+      }
       if (card.takenBy) {
         const owner = document.createElement('span');
         owner.className = 'owner';
@@ -365,5 +369,36 @@
     show('screen-setup');
   });
 
+  // ================= Background words =================
+  // Scatter question words on a jittered grid so they cover the screen evenly.
+  function drawBackgroundWords() {
+    const WORDS = ['מי?', 'מה?', 'איפה?', 'מתי?', 'למה?'];
+    const box = $('bg-words');
+    box.innerHTML = '';
+    const cell = 150;
+    const cols = Math.ceil(window.innerWidth / cell) + 1;
+    const rows = Math.ceil(window.innerHeight / cell) + 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const s = document.createElement('span');
+        s.textContent = WORDS[(r * 3 + c) % WORDS.length];
+        s.style.left = `${c * cell + rand(60) - 30}px`;
+        s.style.top = `${r * cell + rand(60) - 30}px`;
+        s.style.fontSize = `${1.4 + Math.random() * 1.6}rem`;
+        s.style.transform = `rotate(${rand(50) - 25}deg)`;
+        box.appendChild(s);
+      }
+    }
+  }
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawBackgroundWords, 200);
+  });
+
+  // Preload pictures so cards show them instantly when flipped.
+  for (const p of CARD_PAIRS) new Image().src = p.image;
+
+  drawBackgroundWords();
   renderNameInputs();
 })();

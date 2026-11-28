@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="bg-words" class="bg-words" aria-hidden="true"></div>
 
   <!-- 1. Setup: how many players + names -->
   <section id="screen-setup" class="screen">
@@ -25,6 +26,7 @@
     <div id="name-inputs" class="name-inputs"></div>
 
     <button id="to-dice" class="big-btn">המשך 🎲</button>
+    <a class="credits-link" href="https://github.com/tsionv-hub/GefenApps/blob/main/memory-trivia/img/CREDITS.md" target="_blank" rel="noopener">קרדיטים לתמונות</a>
   </section>
 
   <!-- 2. Dice: decide turn order -->
@@ -40,12 +42,14 @@
     <div id="players-bar" class="players-bar"></div>
     <p id="turn-msg" class="turn-msg"></p>
     <div id="board" class="board"></div>
-    <div id="decision" class="decision" hidden>
-      <p>זה זוג?</p>
-      <button id="say-yes" class="big-btn yes">✔ כן, זוג!</button>
-      <button id="say-no" class="big-btn no">✘ לא זוג</button>
+    <div class="status">
+      <div id="decision" class="decision" hidden>
+        <p>זה זוג?</p>
+        <button id="say-yes" class="big-btn yes">✔ כן, זוג!</button>
+        <button id="say-no" class="big-btn no">✘ לא זוג</button>
+      </div>
+      <p id="feedback" class="feedback"></p>
     </div>
-    <p id="feedback" class="feedback"></p>
   </section>
 
   <!-- 4. End -->
