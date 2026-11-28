@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>פוצצו את הבלונים</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hud">
+    <div class="score">⭐ <span id="score">0</span></div>
+    <button id="sound-btn" class="icon-btn" aria-label="צליל">🔊</button>
+  </header>
+
+  <main id="playfield" class="playfield" aria-label="אזור המשחק"></main>
+
+  <div id="start-screen" class="overlay">
+    <h1>פוצצו את הבלונים! 🎈</h1>
+    <p>לחצו על הבלונים לפני שהם עפים למעלה</p>
+    <button id="start-btn" class="big-btn">שחקו!</button>
+  </div>
+
+  <div id="cheer" class="cheer" hidden></div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

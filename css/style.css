@@ -1,0 +1,137 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif;
+  background: linear-gradient(#8fd3ff, #d9f2ff);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud {
+  position: fixed;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.score {
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+}
+
+.icon-btn {
+  pointer-events: auto;
+  font-size: 2rem;
+  background: rgba(255, 255, 255, .6);
+  border: none;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  cursor: pointer;
+}
+
+.playfield {
+  position: fixed;
+  inset: 0;
+}
+
+.balloon {
+  position: absolute;
+  top: 0;
+  left: 0; /* explicit, since RTL would otherwise anchor to the right */
+  width: 90px;
+  height: 110px;
+  border-radius: 50% 50% 48% 48%;
+  cursor: pointer;
+  box-shadow: inset -10px -12px 0 rgba(0, 0, 0, .12);
+  will-change: transform;
+}
+.balloon::before { /* shine */
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  width: 18px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .55);
+}
+.balloon::after { /* string */
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 50px;
+  background: #666;
+}
+
+.pop {
+  position: absolute;
+  font-size: 3rem;
+  pointer-events: none;
+  animation: pop .4s ease-out forwards;
+}
+@keyframes pop {
+  from { transform: scale(.5); opacity: 1; }
+  to   { transform: scale(1.8); opacity: 0; }
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, .75);
+  z-index: 20;
+}
+.overlay h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0; color: #e0457b; }
+.overlay p  { font-size: 1.5rem; margin: 0; color: #333; }
+
+.big-btn {
+  margin-top: 16px;
+  font-size: 2.5rem;
+  font-weight: bold;
+  padding: 16px 56px;
+  border: none;
+  border-radius: 999px;
+  background: #ffb400;
+  color: #fff;
+  box-shadow: 0 6px 0 #d18f00;
+  cursor: pointer;
+}
+.big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d18f00; }
+
+.cheer {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 4px 8px rgba(0, 0, 0, .35);
+  z-index: 15;
+  pointer-events: none;
+  animation: cheer 1.5s ease-out forwards;
+}
+@keyframes cheer {
+  0%   { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+  20%  { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translate(-50%, -60%) scale(1); opacity: 0; }
+}
