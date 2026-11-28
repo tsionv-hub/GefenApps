@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>זיכרון וטריוויה</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 1. Setup: how many players + names -->
+  <section id="screen-setup" class="screen">
+    <h1>🧠 זיכרון וטריוויה</h1>
+    <p class="subtitle">אנשים מההיסטוריה היהודית והישראלית</p>
+
+    <h2>כמה שחקנים?</h2>
+    <div id="player-count" class="count-buttons">
+      <button data-count="1">1</button>
+      <button data-count="2" class="selected">2</button>
+      <button data-count="3">3</button>
+      <button data-count="4">4</button>
+    </div>
+
+    <h2>מה השמות?</h2>
+    <div id="name-inputs" class="name-inputs"></div>
+
+    <button id="to-dice" class="big-btn">המשך 🎲</button>
+  </section>
+
+  <!-- 2. Dice: decide turn order -->
+  <section id="screen-dice" class="screen" hidden>
+    <h1>🎲 מי מתחיל?</h1>
+    <p class="subtitle" id="dice-msg">כל שחקן מטיל קובייה. המספר הגבוה ביותר מתחיל.</p>
+    <div id="dice-rows" class="dice-rows"></div>
+    <button id="to-game" class="big-btn" hidden>מתחילים! ▶</button>
+  </section>
+
+  <!-- 3. Game board -->
+  <section id="screen-game" class="screen screen-game" hidden>
+    <div id="players-bar" class="players-bar"></div>
+    <p id="turn-msg" class="turn-msg"></p>
+    <div id="board" class="board"></div>
+    <div id="decision" class="decision" hidden>
+      <p>זה זוג?</p>
+      <button id="say-yes" class="big-btn yes">✔ כן, זוג!</button>
+      <button id="say-no" class="big-btn no">✘ לא זוג</button>
+    </div>
+    <p id="feedback" class="feedback"></p>
+  </section>
+
+  <!-- 4. End -->
+  <section id="screen-end" class="screen" hidden>
+    <h1 id="end-title"></h1>
+    <div id="end-table" class="end-table"></div>
+    <button id="play-again" class="big-btn">שחקו שוב 🔄</button>
+    <button id="new-game" class="link-btn">משחק חדש עם שחקנים אחרים</button>
+  </section>
+
+  <script src="js/cards.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
