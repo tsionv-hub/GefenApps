@@ -1,5 +1,5 @@
-// Visual effects: celebrations when a pair is taken, and the waving Israeli flags.
-// Exposes a global `Effects` with celebrate() and drawFlags().
+// Visual effects: celebrations when a pair is taken.
+// Exposes a global `Effects` with celebrate().
 
 const Effects = (() => {
   const COLORS = ['#e5484d', '#ffb400', '#2fb344', '#2b59c3', '#9b4dca', '#ff70a6', '#00b5d8'];
@@ -170,48 +170,5 @@ const Effects = (() => {
       requestAnimationFrame(frame);
     }
   }
-
-  // ---------- Waving Israeli flags ----------
-  // The flag is cut into thin vertical slices; each slice moves up and down a bit
-  // later than its neighbour, which looks like a wave travelling along the flag.
-  const FLAG_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160'>
-    <rect width='220' height='160' fill='white'/>
-    <rect y='15' width='220' height='25' fill='#0038b8'/>
-    <rect y='120' width='220' height='25' fill='#0038b8'/>
-    <g fill='none' stroke='#0038b8' stroke-width='5.5'>
-      <polygon points='110,47 136,92 84,92'/>
-      <polygon points='110,113 84,68 136,68'/>
-    </g></svg>`;
-  const FLAG_URL = `url("data:image/svg+xml,${encodeURIComponent(FLAG_SVG)}")`;
-  const SLICES = 44;
-
-  function makeFlag(corner) {
-    const wrap = document.createElement('div');
-    wrap.className = `flag flag-${corner}`;
-    const pole = document.createElement('div');
-    pole.className = 'flag-pole';
-    const cloth = document.createElement('div');
-    cloth.className = 'flag-cloth';
-    for (let i = 0; i < SLICES; i++) {
-      const s = document.createElement('span');
-      s.style.backgroundImage = FLAG_URL;
-      s.style.backgroundSize = `${SLICES * 100}% 100%`;
-      s.style.backgroundPosition = `${(i / (SLICES - 1)) * 100}% 0`;
-      s.style.animationDelay = `${-i * 0.035}s`;
-      s.style.setProperty('--a', `${0.5 + i * 0.12}px`); // further from the pole = bigger wave
-      cloth.appendChild(s);
-    }
-    wrap.append(pole, cloth);
-    return wrap;
-  }
-
-  function drawFlags() {
-    const box = document.createElement('div');
-    box.className = 'flags';
-    box.setAttribute('aria-hidden', 'true');
-    for (const corner of ['tl', 'tr', 'bl', 'br']) box.appendChild(makeFlag(corner));
-    document.body.appendChild(box);
-  }
-
-  return { celebrate, drawFlags };
+  return { celebrate };
 })();

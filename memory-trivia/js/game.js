@@ -352,8 +352,25 @@
     setTimeout(() => finishTurn(keepTurn), 1800);
   }
 
+  const FLIP_MS = 550; // matches the .5s transition in style.css
+
   function finishTurn(keepTurn) {
-    for (const i of picked) if (!deck[i].takenBy) deck[i].flipped = false;
+    // Cards that go back face-down first turn around (left to right), then the board updates.
+    const goingBack = picked.filter((i) => !deck[i].takenBy);
+    if (goingBack.length) {
+      for (const i of goingBack) {
+        $('board').querySelector(`.card[data-idx="${i}"]`).classList.add('unflip');
+      }
+      setTimeout(() => {
+        for (const i of goingBack) deck[i].flipped = false;
+        afterFlipBack(keepTurn);
+      }, FLIP_MS);
+    } else {
+      afterFlipBack(keepTurn);
+    }
+  }
+
+  function afterFlipBack(keepTurn) {
     picked = [];
     renderBoard();
     busy = false;
@@ -494,7 +511,6 @@
   for (const p of CARD_PAIRS) new Image().src = p.image;
 
   drawBackgroundWords();
-  Effects.drawFlags();
   renderNameInputs();
   renderPairCount();
 })();
