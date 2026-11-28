@@ -6,6 +6,11 @@
   // ---- Settings (easy to change) ----
   const MAX_MISTAKES = 3;
   const EXTRA_TURN_ON_PAIR = true;   // a correct pair lets you play again
+  const MIN_PAIRS = 2;
+  const MAX_PAIRS = Math.min(16, CARD_PAIRS.length);
+  const DEFAULT_PAIRS = 10;
+  const CHEERS = ['כל הכבוד!', 'אלופים!', 'מדהים!', 'יש!', 'וואו!', 'איזה זיכרון!', 'גאונים!', 'בול!', 'מושלם!', 'פצצה!'];
+  const CHEER_EMOJIS = ['🎉', '🏆', '🌟', '🥳', '👏', '💪', '🚀'];
   const PLAYER_COLORS = ['#e5484d', '#2b59c3', '#2fb344', '#9b4dca'];
   const DIE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
@@ -57,6 +62,15 @@
     for (const b of $('player-count').children) b.classList.toggle('selected', b === btn);
     renderNameInputs();
   });
+
+  let pairCount = DEFAULT_PAIRS;
+  function renderPairCount() {
+    $('pairs-value').textContent = pairCount;
+    $('pairs-minus').disabled = pairCount <= MIN_PAIRS;
+    $('pairs-plus').disabled = pairCount >= MAX_PAIRS;
+  }
+  $('pairs-plus').addEventListener('click', () => { pairCount = Math.min(MAX_PAIRS, pairCount + 1); renderPairCount(); });
+  $('pairs-minus').addEventListener('click', () => { pairCount = Math.max(MIN_PAIRS, pairCount - 1); renderPairCount(); });
 
   $('to-dice').addEventListener('click', () => {
     players = [];
@@ -176,7 +190,9 @@
   // ================= 3. Game =================
   function startGame() {
     for (const p of players) Object.assign(p, { pairs: 0, mistakes: 0, out: false });
-    deck = shuffle(CARD_PAIRS.flatMap((pair) => [
+    // a different random set of people each game
+    const chosen = shuffle([...CARD_PAIRS]).slice(0, pairCount);
+    deck = shuffle(chosen.flatMap((pair) => [
       { pairId: pair.id, kind: 'q', flipped: false, takenBy: null },
       { pairId: pair.id, kind: 'a', flipped: false, takenBy: null },
     ]));
@@ -188,6 +204,33 @@
     renderBoard();
     renderPlayers();
     show('screen-game');
+    layoutBoard();
+  }
+
+  // Choose columns x rows so the cards fill the board nicely (computer screens only).
+  function layoutBoard() {
+    const board = $('board');
+    if (window.innerWidth <= 700 || $('screen-game').hidden) {
+      board.style.gridTemplateColumns = board.style.gridTemplateRows = '';
+      return;
+    }
+    const n = deck.length;
+    const W = board.clientWidth;
+    const H = board.clientHeight;
+    const GAP = 10;
+    const TARGET = 0.85; // card width / height
+    let best = null;
+    for (let cols = 2; cols <= 8; cols++) {
+      const rows = Math.ceil(n / cols);
+      const w = (W - GAP * (cols - 1)) / cols;
+      const h = (H - GAP * (rows - 1)) / rows;
+      const score = Math.abs(Math.log(w / h / TARGET)) + (cols * rows - n) * 0.15;
+      if (!best || score < best.score) best = { cols, rows, w, h, score };
+    }
+    const rowH = Math.min(best.h, 260);
+    const colW = Math.min(best.w, rowH * 0.9);
+    board.style.gridTemplateColumns = `repeat(${best.cols}, ${colW}px)`;
+    board.style.gridTemplateRows = `repeat(${best.rows}, ${rowH}px)`;
   }
 
   const currentPlayer = () => players[order[turnPos]];
@@ -259,8 +302,11 @@
     el.classList.add('flipped');
     picked.push(idx);
     setFeedback('');
+    // show the flipped question big above the board (easier to read on a full board)
+    const q = picked.map((i) => deck[i]).find((c) => c.kind === 'q');
+    if (q) $('turn-msg').textContent = `❓ ${pairById(q.pairId).question}`;
     if (picked.length === 2) {
-      $('turn-msg').textContent = `${currentPlayer().name}, מה דעתך?`;
+      if (!q) $('turn-msg').textContent = `${currentPlayer().name}, מה דעתך?`;
       $('decision').hidden = false;
     }
   });
@@ -282,8 +328,14 @@
     if (correct && isPair) {
       p.pairs++;
       a.takenBy = b.takenBy = p;
-      setFeedback(`נכון! ${p.name} לוקח/ת את הזוג 🎉`, 'good');
-      keepTurn = EXTRA_TURN_ON_PAIR;
+      setFeedback(`נכון! הזוג עובר ל־${p.name} 🎉`, 'good');
+      renderPlayers();
+      // celebrate + fun fact; the turn continues after the popup is closed
+      setTimeout(() => {
+        Effects.celebrate();
+        showFact(pairById(a.pairId), p, () => finishTurn(EXTRA_TURN_ON_PAIR));
+      }, 500);
+      return;
     } else if (correct) {
       setFeedback('נכון, זה לא זוג 👍', 'good');
     } else {
@@ -297,21 +349,63 @@
       }
     }
     renderPlayers();
-
-    setTimeout(() => {
-      for (const i of picked) if (!deck[i].takenBy) deck[i].flipped = false;
-      picked = [];
-      renderBoard();
-      busy = false;
-
-      if (deck.every((c) => c.takenBy) || players.every((pl) => pl.out)) {
-        endGame();
-        return;
-      }
-      if (!keepTurn) nextTurn();
-      renderPlayers();
-    }, 1800);
+    setTimeout(() => finishTurn(keepTurn), 1800);
   }
+
+  function finishTurn(keepTurn) {
+    for (const i of picked) if (!deck[i].takenBy) deck[i].flipped = false;
+    picked = [];
+    renderBoard();
+    busy = false;
+    setFeedback('');
+
+    if (deck.every((c) => c.takenBy) || players.every((pl) => pl.out)) {
+      endGame();
+      return;
+    }
+    if (!keepTurn) nextTurn();
+    renderPlayers();
+  }
+
+  // ---- Fun-fact popup ----
+  // Each person's facts are shown in rotation, so it's a different fact every time.
+  // The position is remembered in the browser, so it keeps rotating between games.
+  const FACT_KEY = 'memory-trivia-fact-pos';
+  let factPos = {};
+  try { factPos = JSON.parse(localStorage.getItem(FACT_KEY)) || {}; } catch { factPos = {}; }
+
+  function nextFact(pair) {
+    const start = factPos[pair.id] ?? rand(pair.facts.length);
+    const fact = pair.facts[start % pair.facts.length];
+    factPos[pair.id] = start + 1;
+    try { localStorage.setItem(FACT_KEY, JSON.stringify(factPos)); } catch { /* private mode */ }
+    return fact;
+  }
+
+  let lastCheer = '';
+  let onFactClose = null;
+  function showFact(pair, player, onClose) {
+    let cheer;
+    do { cheer = CHEERS[rand(CHEERS.length)]; } while (cheer === lastCheer);
+    lastCheer = cheer;
+    $('fact-cheer').textContent = `${cheer} ${CHEER_EMOJIS[rand(CHEER_EMOJIS.length)]}`;
+    $('fact-who').textContent = `הזוג עובר ל־${player.name}`;
+    $('fact-img').src = pair.image;
+    $('fact-img').alt = pair.answer;
+    $('fact-name').textContent = pair.answer;
+    $('fact-text').textContent = nextFact(pair);
+    document.querySelector('.modal-card').style.setProperty('--c', player.color);
+    onFactClose = onClose;
+    $('fact-modal').hidden = false;
+    $('fact-close').focus();
+  }
+
+  $('fact-close').addEventListener('click', () => {
+    $('fact-modal').hidden = true;
+    const cb = onFactClose;
+    onFactClose = null;
+    if (cb) cb();
+  });
 
   function nextTurn() {
     for (let step = 1; step <= order.length; step++) {
@@ -393,12 +487,14 @@
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(drawBackgroundWords, 200);
+    resizeTimer = setTimeout(() => { drawBackgroundWords(); layoutBoard(); }, 200);
   });
 
   // Preload pictures so cards show them instantly when flipped.
   for (const p of CARD_PAIRS) new Image().src = p.image;
 
   drawBackgroundWords();
+  Effects.drawFlags();
   renderNameInputs();
+  renderPairCount();
 })();

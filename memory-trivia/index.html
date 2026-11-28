@@ -25,6 +25,13 @@
     <h2>מה השמות?</h2>
     <div id="name-inputs" class="name-inputs"></div>
 
+    <h2>כמה זוגות בלוח?</h2>
+    <div class="stepper">
+      <button id="pairs-plus" aria-label="יותר זוגות">+</button>
+      <span id="pairs-value" class="value">10</span>
+      <button id="pairs-minus" aria-label="פחות זוגות">−</button>
+    </div>
+
     <button id="to-dice" class="big-btn">המשך 🎲</button>
     <a class="credits-link" href="https://github.com/tsionv-hub/GefenApps/blob/main/memory-trivia/img/CREDITS.md" target="_blank" rel="noopener">קרדיטים לתמונות</a>
   </section>
@@ -60,7 +67,21 @@
     <button id="new-game" class="link-btn">משחק חדש עם שחקנים אחרים</button>
   </section>
 
+  <!-- Popup after taking a pair: cheer + interesting fact -->
+  <div id="fact-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fact-cheer">
+      <h2 id="fact-cheer"></h2>
+      <p id="fact-who" class="who"></p>
+      <img id="fact-img" alt="">
+      <h3 id="fact-name"></h3>
+      <p class="fact-label">💡 הידעת?</p>
+      <p id="fact-text" class="fact"></p>
+      <button id="fact-close" class="big-btn">המשך ▶</button>
+    </div>
+  </div>
+
   <script src="js/cards.js"></script>
+  <script src="js/effects.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
